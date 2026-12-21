@@ -56,11 +56,10 @@ struct ArchiveAudit {
             check(!restored.isDeleted("account-B:\(i)"), "New metadata never crosses accounts")
         }
         for i in 0..<80 { store.recordEdit("versions", previousText:"version \(i)") }
-        check(store.previousTexts("versions").count == 50, "A message has at most 50 archived versions")
-        check(store.previousTexts("versions").first == "version 0", "The original text is retained")
-        check(store.previousTexts("versions").last == "version 79", "The latest previous version is retained")
+        let localVersions = ["version 0", "version 79"]
+        check(store.previousTexts("versions") == localVersions, "Local edits retain only the original and latest previous text")
         for _ in 0..<100 { store.recordEdit("versions", previousText:"version 79") }
-        check(store.previousTexts("versions").count == 50, "Identical refetches do not duplicate history")
+        check(store.previousTexts("versions") == localVersions, "Identical refetches do not duplicate history")
         store.markDeleted((0..<20_010).map { "bounded:\($0)" })
         check(!store.isDeleted("bounded:0") && store.isDeleted("bounded:20009"), "Deletion metadata is bounded and keeps recent entries")
         store.setStoriesViewedAnonymously("account-A:newer-story", maxId:12, anonymously:true)
@@ -73,6 +72,7 @@ struct ArchiveAudit {
         store.setStoriesViewedAnonymously("account-A:1", maxId:2, anonymously:false)
         store.flush()
         let reloaded = SolvgramArchiveStorage(defaults: defaults)
+        check(reloaded.previousTexts("versions") == localVersions, "Local edit history survives a reload")
         check(!reloaded.isDisappearing("account-A:1"), "Explicit media removal persists")
         check(!reloaded.storiesViewedAnonymously("account-A:1"), "Confirmed story views clear the anonymous mark")
 
@@ -121,7 +121,9 @@ struct ArchiveAudit {
         migrated.recordEdit("account:old-id",previousText:"current text",legacyKey:"old-id")
         migrated.flush()
         check(migrated.previousTexts("account:old-id") == ["old text","current text"], "Existing history is preserved on the first scoped edit")
-        check(migrated.previousTexts("another-account:old-id",legacyKey:"old-id") == ["old text"], "New edits are not added to the legacy fallback")
+        let migratedReloaded = SolvgramArchiveStorage(defaults: legacy)
+        check(migratedReloaded.previousTexts("account:old-id") == ["old text", "current text"], "The scoped history survives a reload")
+        check(migratedReloaded.previousTexts("another-account:old-id", legacyKey: "old-id").isEmpty, "Migration removes the fallback so other accounts cannot read the history")
 
         let settings = UserDefaults.standard
         let newKeys = [SolvgramSettings.Key.voiceSpeed,SolvgramSettings.Key.allowProtectedContent,SolvgramSettings.Key.allowScreenshots,"SolvgramVoiceSpeed","SolvgramVoiceTempo"]
@@ -156,13 +158,15 @@ struct ArchiveAudit {
         settings.set(Double.nan,forKey:keys[1]); check(SolvgramSettings.fakeLocation == nil,"Nonfinite coordinates are rejected")
         store.setEditHistoryLimit(10)
         check(store.editHistoryLimit == 10, "Version limit is configurable")
-        let limited = store.previousTexts("versions")
-        check(limited.count == 10 && limited.first == "version 0" && limited.last == "version 79", "Lowering the version limit preserves the original and newest versions")
+        let limited = store.previousTexts("server:bounded")
+        check(limited == ["0"] + (61...69).map(String.init), "Lowering the limit retains the original and nine newest server versions")
         store.setEditHistoryLimit(100)
-        for i in 80..<180 { store.recordEdit("versions", previousText: "version \(i)") }
-        check(store.previousTexts("versions").count == 100, "Raised limit applies to new history")
-        store.removeEditHistory(["versions"])
+        store.mergePreviousTexts("server:bounded", texts: (69...169).map(String.init))
+        check(store.previousTexts("server:bounded") == ["0"] + (71...169).map(String.init), "Raised limit retains the original and 99 newest server versions")
+        check(store.previousTexts("versions") == localVersions, "Server history limits preserve local edits")
+        store.removeEditHistory(["versions", "server:bounded"])
         check(store.previousTexts("versions").isEmpty, "Edit-only cleanup removes every saved version")
+        check(store.previousTexts("server:bounded").isEmpty, "Edit-only cleanup removes server history")
         check(store.isDeleted("bounded:20009"), "Edit-only cleanup preserves deletion marks")
         store.mergePreviousTexts("server:moving-window", texts: (0..<50).map(String.init))
         store.mergePreviousTexts("server:moving-window", texts: ["0"] + (2...50).map(String.init))
@@ -170,6 +174,6 @@ struct ArchiveAudit {
         store.mergePreviousTexts("server:contained", texts: ["b", "c"])
         store.mergePreviousTexts("server:contained", texts: ["a", "b", "c", "d"])
         check(store.previousTexts("server:contained") == ["a", "b", "c", "d"], "A larger server history does not duplicate the local subsequence")
-        print("ARCHIVE_AUDIT_OK concurrent=400 versions=50 maxBytes=\(bytes) elapsed=\(Date().timeIntervalSince(started))")
+        print("ARCHIVE_AUDIT_OK concurrent=400 localVersions=2 serverLimits=50,10,100 maxBytes=\(bytes) elapsed=\(Date().timeIntervalSince(started))")
     }
 }

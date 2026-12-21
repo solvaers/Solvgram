@@ -168,7 +168,7 @@ func sgPeerInfoSettingsItems(context: AccountContext, paymentsEnabled: Bool, pre
 
     var items: [PeerInfoScreenItem] = []
     // MARK: Solvgram — the Solvgram Pro row opens the Solvgram menu instead
-    items.append(PeerInfoScreenDisclosureItem(id: 0, label: solvgramProLabel, text: "Solvgram", icon: presentationData.theme.overallDarkAppearance ? PresentationResourcesSettings.solvgramPro : PresentationResourcesSettings.solvgramLight, action: {
+    items.append(PeerInfoScreenDisclosureItem(id: 0, label: solvgramProLabel, text: "typ0k", icon: presentationData.theme.overallDarkAppearance ? PresentationResourcesSettings.solvgramPro : PresentationResourcesSettings.solvgramLight, action: {
         interaction.openSettings(.solvgramPro)
     }))
     // MARK: Solvgram — Solvgram's settings live in the Solvgram menu now

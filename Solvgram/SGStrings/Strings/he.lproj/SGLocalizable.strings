@@ -15,7 +15,7 @@
 /* Example: Hide "All Chats" */
 "Settings.Folders.AllChatsHidden" = "להסתיר \"%@\"";
 "Settings.Folders.RememberLast" = "פתח את התיקיה האחרונה";
-"Settings.Folders.RememberLast.Notice" = "Solvgram תפתח את התיקיה שנעשה בה שימוש לאחרונה לאחר הפעלה מחדש או החלפת חשבון";
+"Settings.Folders.RememberLast.Notice" = "typ0k תפתח את התיקיה שנעשה בה שימוש לאחרונה לאחר הפעלה מחדש או החלפת חשבון";
 
 "Settings.Folders.CompactNames" = "ריווח קטן יותר";
 "Settings.Folders.AllChatsTitle" = "כותרת \"כל הצ'אטים\"";
@@ -83,7 +83,7 @@
 "Common.RestartRequired" = "נדרש הפעלה מחדש";
 "Common.RestartNow" = "הפעל מחדש עכשיו";
 "Common.OpenTelegram" = "פתח טלגרם";
-"Common.UseTelegramForPremium" = "שים לב כי כדי לקבל Telegram Premium, עליך להשתמש באפליקציית Telegram הרשמית. לאחר שקיבלת טלגרם פרימיום, כל התכונות שלו יהיו זמינות ב־Solvgram.";
+"Common.UseTelegramForPremium" = "שים לב כי כדי לקבל Telegram Premium, עליך להשתמש באפליקציית Telegram הרשמית. לאחר שקיבלת טלגרם פרימיום, כל התכונות שלו יהיו זמינות ב־typ0k.";
 
 "Message.HoldToShowOrReport" = "החזק כדי להציג או לדווח.";
 
@@ -97,7 +97,7 @@
 "ContextMenu.SelectFromUser" = "בחר מהמשתמש";
 
 "Settings.ContextMenu" = "תפריט הקשר";
-"Settings.ContextMenu.Notice" = "פריטים מבוטלים יהיו זמינים בתת-תפריט 'Solvgram'.";
+"Settings.ContextMenu.Notice" = "פריטים מבוטלים יהיו זמינים בתת-תפריט 'typ0k'.";
 
 
 "Settings.ChatSwipeOptions" = "אפשרויות גלילה ברשימת צ'אטים";
@@ -138,7 +138,7 @@
 "Settings.hideChannelBottomButton" = "הסתר פאנל תחתון של ערוץ";
 
 "Settings.CallConfirmation" = "אישור שיחה";
-"Settings.CallConfirmation.Notice" = "Solvgram יבקש את אישורך לפני ביצוע שיחה.";
+"Settings.CallConfirmation.Notice" = "typ0k יבקש את אישורך לפני ביצוע שיחה.";
 
 /* Confirmation before making a Call */
 "CallConfirmation.Audio.Title" = "לבצע שיחה?";

@@ -202,5 +202,5 @@ NSString *TGLocalizedInternal(NSString *s)
 // MARK: Solvgram
 NSString *TGLocalized(NSString *s) {
     NSString *result = TGLocalizedInternal(s);
-    return [result stringByReplacingOccurrencesOfString:@"Telegram" withString:@"Solvgram"];
+    return [result stringByReplacingOccurrencesOfString:@"Telegram" withString:@"typ0k"];
 }

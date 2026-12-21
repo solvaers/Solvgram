@@ -75,7 +75,9 @@ final class SolvgramGhostButton: UIButton {
         }
         let animated = !UIAccessibility.isReduceMotionEnabled && self.displayedState != nil && self.displayedState?.isOn != isOn
         self.displayedState = (isOn, color)
-        let image = SolvgramGhostIcon.image(color: color, outlined: true)
+        let image = SolvgramGhostIcon.image(color: color, outlined: !isOn)
+        self.iconView.backgroundColor = isOn ? color.withAlphaComponent(0.12) : .clear
+        self.iconView.layer.cornerRadius = 22
         if animated {
             UIView.transition(with: self.iconView, duration: 0.2, options: .transitionCrossDissolve, animations: {
                 self.iconView.image = image
@@ -118,7 +120,7 @@ func solvgramUpdateChatListGhostButton(presentationData: PresentationData, ghost
         let isRussian = SolvgramSettings.isRussian
         button.update(
             textColor: theme.rootController.navigationBar.primaryTextColor,
-            accentColor: theme.rootController.navigationBar.accentTextColor,
+            accentColor: Typ0kAppearance.accent(dark: theme.overallDarkAppearance),
             accessibilityLabel: isRussian ? "Режим призрака" : "Ghost Mode"
         )
     }

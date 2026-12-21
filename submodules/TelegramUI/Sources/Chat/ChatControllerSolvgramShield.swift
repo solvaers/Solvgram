@@ -27,14 +27,14 @@ final class SolvgramChatShieldNode: ASDisplayNode {
         self.addSubnode(self.imageNode)
     }
 
-    /// The glyph alone, in the color of the bar's other glyphs (the back arrow, the attach and mic buttons).
     func update(color: UIColor) {
         guard self.color != color else {
             return
         }
         self.color = color
-        // A thin settings glyph, the weight of the attach and back glyphs.
-        self.imageNode.image = generateTintedImage(image: UIImage(systemName: "gearshape", withConfiguration: UIImage.SymbolConfiguration(pointSize: 20.0, weight: .light)), color: color)
+        self.backgroundColor = color.withAlphaComponent(0.12)
+        self.cornerRadius = 22
+        self.imageNode.image = generateTintedImage(image: UIImage(bundleImageName: "SolvgramShieldGlyph"), color: color)
         self.setNeedsLayout()
     }
 
@@ -44,7 +44,7 @@ final class SolvgramChatShieldNode: ASDisplayNode {
 
     override func layout() {
         super.layout()
-        let size = self.imageNode.image?.size ?? CGSize(width: 24.0, height: 24.0)
+        let size = CGSize(width: 36, height: 36)
         self.imageNode.frame = CGRect(origin: CGPoint(x: floor((self.bounds.width - size.width) / 2.0), y: floor((self.bounds.height - size.height) / 2.0)), size: size)
     }
 }
@@ -80,13 +80,13 @@ extension ChatControllerImpl {
             item = UIBarButtonItem(customDisplayNode: node)!
             item.target = self
             item.action = #selector(self.solvgramShieldPressed)
-            item.accessibilityLabel = "Solvgram"
+            item.accessibilityLabel = "typ0k"
             // A circle of its own left of the avatar: in the avatar's capsule, the bar's transitions drew the two
             // apart and snapped them back together.
             item.requiresOwnSection = true
             objc_setAssociatedObject(self, &solvgramShieldItemKey, item, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
-        (item.customDisplayNode as? SolvgramChatShieldNode)?.update(color: self.presentationData.theme.chat.inputPanel.panelControlColor)
+        (item.customDisplayNode as? SolvgramChatShieldNode)?.update(color: Typ0kAppearance.accent(dark: self.presentationData.theme.overallDarkAppearance))
         return item
     }
 
@@ -98,7 +98,7 @@ extension ChatControllerImpl {
         let key = peerId.toInt64()
         let exception = SolvgramSettings.ghostException(peerId: key)
         let checkIcon: (PresentationTheme) -> UIImage? = { theme in
-            return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Check"), color: theme.contextMenu.primaryColor)
+            return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Check"), color: Typ0kAppearance.accent(dark: theme.overallDarkAppearance))
         }
         let noIcon: (PresentationTheme) -> UIImage? = { _ in
             return nil
@@ -112,7 +112,7 @@ extension ChatControllerImpl {
         ]
         let ghostValue = ghostOptions.first(where: { $0.0 == exception })?.1 ?? ""
         let ghostIcon: (PresentationTheme) -> UIImage? = { theme in
-            return SolvgramGhostIcon.image(color: SolvgramSettings.ghostActive(peerId: key) ? theme.list.itemAccentColor : theme.contextMenu.primaryColor, side: min(30, UIFontMetrics(forTextStyle: .body).scaledValue(for: 24)), outlined: true)
+            return SolvgramGhostIcon.image(color: Typ0kAppearance.accent(dark: theme.overallDarkAppearance), side: min(30, UIFontMetrics(forTextStyle: .body).scaledValue(for: 24)), outlined: !SolvgramSettings.ghostActive(peerId: key))
         }
 
         var items: [ContextMenuItem] = []
@@ -122,7 +122,7 @@ extension ChatControllerImpl {
             }
             var subItems: [ContextMenuItem] = []
             subItems.append(.action(ContextMenuActionItem(text: self.presentationData.strings.Common_Back, icon: { theme in
-                return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Back"), color: theme.contextMenu.primaryColor)
+                return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Back"), color: Typ0kAppearance.accent(dark: theme.overallDarkAppearance))
             }, iconPosition: .left, action: { c, _ in
                 c?.popItems()
             })))
@@ -147,14 +147,14 @@ extension ChatControllerImpl {
         ]
         let captureValue = captureOptions.first(where: { $0.0 == captureException })?.1 ?? ""
         items.append(.action(ContextMenuActionItem(text: ru ? "Сохранение сообщений" : "Saving Messages", textLayout: .secondLineWithValue(captureValue), icon: { theme in
-            return generateTintedImage(image: UIImage(systemName: "tray.and.arrow.down"), color: theme.contextMenu.primaryColor)
+            return generateTintedImage(image: UIImage(systemName: "tray.and.arrow.down"), color: Typ0kAppearance.accent(dark: theme.overallDarkAppearance))
         }, action: { [weak self] c, _ in
             guard let self else {
                 return
             }
             var subItems: [ContextMenuItem] = []
             subItems.append(.action(ContextMenuActionItem(text: self.presentationData.strings.Common_Back, icon: { theme in
-                return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Back"), color: theme.contextMenu.primaryColor)
+                return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Back"), color: Typ0kAppearance.accent(dark: theme.overallDarkAppearance))
             }, iconPosition: .left, action: { c, _ in
                 c?.popItems()
             })))
@@ -179,7 +179,7 @@ extension ChatControllerImpl {
         })))
         items.append(.separator)
         items.append(.action(ContextMenuActionItem(text: ru ? "Прочитать сейчас" : "Read Now", icon: { theme in
-            return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Read"), color: theme.contextMenu.primaryColor)
+            return generateTintedImage(image: UIImage(systemName: "checkmark.circle"), color: Typ0kAppearance.accent(dark: theme.overallDarkAppearance))
         }, action: { [weak self] _, f in
             f(.default)
             guard let self else {
@@ -198,7 +198,7 @@ extension ChatControllerImpl {
         }
         if !isBroadcastChannel {
         items.append(.action(ContextMenuActionItem(text: ru ? "Изменение голоса" : "Voice Changer", textLayout: .secondLineWithValue(voiceOn ? (ru ? "Включено" : "On") : (ru ? "Выключено" : "Off")), icon: { theme in
-            return SolvgramBadgeArtwork.microphone(active: voiceOn, color: voiceOn ? theme.list.itemAccentColor : theme.contextMenu.primaryColor)
+            return generateTintedImage(image: UIImage(systemName: voiceOn ? "waveform.circle.fill" : "waveform"), color: Typ0kAppearance.accent(dark: theme.overallDarkAppearance))
         }, action: { _, f in
             f(.default)
             let defaults = UserDefaults.standard

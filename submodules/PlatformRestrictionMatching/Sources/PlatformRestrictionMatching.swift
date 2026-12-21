@@ -11,7 +11,7 @@ public extension EngineRawMessage {
         if let author = self.author {
             let chatId = author.id.id._internalGetInt64Value()
             if contentSettings.appConfiguration.sgWebSettings.global.forceReasons.contains(chatId) {
-                return "Unavailable in Solvgram due to App Store Guidelines"
+                return "Unavailable in typ0k due to App Store Guidelines"
             } else if contentSettings.appConfiguration.sgWebSettings.global.unforceReasons.contains(chatId) {
                 return nil
             }
@@ -30,7 +30,7 @@ public extension RestrictedContentMessageAttribute {
         // MARK: Solvgram
         if let chatId = chatId {
             if contentSettings.appConfiguration.sgWebSettings.global.forceReasons.contains(chatId) {
-                return "Unavailable in Solvgram due to App Store Guidelines"
+                return "Unavailable in typ0k due to App Store Guidelines"
             } else if contentSettings.appConfiguration.sgWebSettings.global.unforceReasons.contains(chatId) {
                 return nil
             }

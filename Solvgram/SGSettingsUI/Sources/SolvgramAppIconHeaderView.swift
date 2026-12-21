@@ -1,4 +1,5 @@
 import UIKit
+import SolvgramIcons
 
 /// The settings header selects the same alternate icons as Telegram's Appearance screen.
 final class SolvgramAppIconHeaderView: UIView, UIScrollViewDelegate {
@@ -19,9 +20,9 @@ final class SolvgramAppIconHeaderView: UIView, UIScrollViewDelegate {
     private var icons: [Icon] = []
     private let scene = SolvgramIconScene()
     private let sceneViewport = SolvgramIconViewport()
+    private let ring = UIView()
     private var edgeFade: CAGradientLayer { self.sceneViewport.edgeFade }
     private let titleLabel = UILabel()
-    private let authorLabel = UILabel()
     private let pages = UIPageControl()
     private let statusLabel = UILabel()
     private let hintLabel = UILabel()
@@ -80,40 +81,48 @@ final class SolvgramAppIconHeaderView: UIView, UIScrollViewDelegate {
             self.selectIcon(at: self.wrapped(self.index + direction))
         }
         for image in self.images {
-            image.bounds = CGRect(x: 0, y: 0, width: 116, height: 116)
+            image.bounds = CGRect(x: 0, y: 0, width: 88, height: 88)
             image.contentMode = .scaleAspectFill
-            image.layer.cornerRadius = 26
+            image.layer.cornerRadius = 24
             image.layer.cornerCurve = .continuous
             image.clipsToBounds = true
             image.isAccessibilityElement = false
             self.scene.addSubview(image)
         }
         self.scene.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(self.tapped(_:))))
-        for label in [self.titleLabel, self.authorLabel, self.statusLabel, self.hintLabel] {
+        ring.isUserInteractionEnabled = false
+        ring.layer.cornerCurve = .continuous
+        ring.layer.cornerRadius = 28
+        ring.layer.borderWidth = 2
+        ring.translatesAutoresizingMaskIntoConstraints = false
+        self.sceneViewport.addSubview(ring)
+        NSLayoutConstraint.activate([
+            ring.centerXAnchor.constraint(equalTo: self.sceneViewport.centerXAnchor),
+            ring.centerYAnchor.constraint(equalTo: self.sceneViewport.centerYAnchor),
+            ring.widthAnchor.constraint(equalToConstant: 98),
+            ring.heightAnchor.constraint(equalTo: ring.widthAnchor),
+        ])
+        for label in [self.titleLabel, self.statusLabel, self.hintLabel] {
             label.textAlignment = .center
             label.numberOfLines = 0
             label.adjustsFontForContentSizeCategory = true
         }
         self.titleLabel.font = UIFont.preferredFont(forTextStyle: .largeTitle).withTraits(.traitBold)
-        self.authorLabel.font = UIFont.preferredFont(forTextStyle: .footnote)
-        self.authorLabel.text = "by solvaer's"
-        self.authorLabel.textColor = .secondaryLabel
         self.statusLabel.font = UIFont.preferredFont(forTextStyle: .footnote)
         self.statusLabel.textColor = .secondaryLabel
         self.hintLabel.font = UIFont.preferredFont(forTextStyle: .caption1)
         self.hintLabel.textColor = .secondaryLabel
-        self.pages.currentPageIndicatorTintColor = .label
+        self.pages.currentPageIndicatorTintColor = Typ0kAppearance.mint
         self.pages.pageIndicatorTintColor = .tertiaryLabel
         self.pages.allowsContinuousInteraction = false
         self.pages.addTarget(self, action: #selector(self.pageChanged), for: .valueChanged)
-        let stack = UIStackView(arrangedSubviews: [self.sceneViewport, self.titleLabel, self.authorLabel, self.pages, self.statusLabel, self.hintLabel])
+        let stack = UIStackView(arrangedSubviews: [self.sceneViewport, self.titleLabel, self.statusLabel, self.hintLabel, self.pages])
         stack.axis = .vertical
-        stack.spacing = 6
-        stack.setCustomSpacing(14, after: self.sceneViewport)
+        stack.spacing = 4
         stack.translatesAutoresizingMaskIntoConstraints = false
         self.addSubview(stack)
         NSLayoutConstraint.activate([
-            self.sceneViewport.heightAnchor.constraint(equalToConstant: 158),
+            self.sceneViewport.heightAnchor.constraint(equalToConstant: 104),
             stack.topAnchor.constraint(equalTo: self.topAnchor, constant: 8),
             stack.bottomAnchor.constraint(equalTo: self.bottomAnchor, constant: -10),
             stack.leadingAnchor.constraint(equalTo: self.leadingAnchor),
@@ -122,6 +131,7 @@ final class SolvgramAppIconHeaderView: UIView, UIScrollViewDelegate {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
 
     deinit { self.idleApply?.cancel() }
 
@@ -166,6 +176,7 @@ final class SolvgramAppIconHeaderView: UIView, UIScrollViewDelegate {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        self.ring.layer.borderColor = Typ0kAppearance.mint.resolvedColor(with: self.traitCollection).cgColor
         self.updateGeometry()
     }
 
@@ -189,7 +200,7 @@ final class SolvgramAppIconHeaderView: UIView, UIScrollViewDelegate {
             self.geometryWidth = width
             // A small clear gap remains between the transformed faces, including
             // on a narrow phone and halfway through a turn.
-            self.itemSpacing = min(112, max(108, (width - 116) / 2 - 6))
+            self.itemSpacing = min(104, max(86, (width - 88) / 2 - 6))
             self.suppressFeedback = true
             self.scene.contentSize = CGSize(width: CGFloat(self.slotCount) * self.itemSpacing + width, height: self.scene.bounds.height)
             self.scene.setContentOffset(CGPoint(x: position * self.itemSpacing, y: 0), animated: false)
@@ -225,13 +236,10 @@ final class SolvgramAppIconHeaderView: UIView, UIScrollViewDelegate {
                 image.image = self.imageCache[icon.name]
             }
             let distance = CGFloat(slot) - position
-            let scale = max(0.5, 1 - abs(distance) * 0.28)
-            var transform = CATransform3DIdentity
-            transform.m34 = -1 / 650
-            transform = CATransform3DRotate(transform, -distance * 0.5, 0, 1, 0)
-            image.layer.transform = CATransform3DScale(transform, scale, scale, 1)
+            let scale = max(0.5, 1 - abs(distance) * 0.36)
+            image.transform = CGAffineTransform(scaleX: scale, y: scale)
             image.center = CGPoint(x: self.scene.bounds.width / 2 + CGFloat(slot) * self.itemSpacing, y: self.scene.bounds.height / 2)
-            image.alpha = max(0, 1 - abs(distance) * 0.5)
+            image.alpha = min(1, max(0, 2 - abs(distance)))
             image.layer.zPosition = -abs(distance)
         }
     }
@@ -377,7 +385,7 @@ final class SolvgramAppIconHeaderView: UIView, UIScrollViewDelegate {
     @objc private func tapped(_ tap: UITapGestureRecognizer) {
         guard !self.icons.isEmpty else { return }
         let x = tap.location(in: self.scene).x - self.scene.contentOffset.x - self.scene.bounds.width / 2
-        if abs(x) > 58 {
+        if abs(x) > self.itemSpacing / 2 {
             self.selectIcon(at: self.wrapped(self.index + (x > 0 ? 1 : -1)))
         } else if self.failed { self.selectIcon(at: self.index) }
     }

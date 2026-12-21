@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import SolvgramIcons
 import AccountContext
 import TelegramCore
 import SGSimpleSettings
@@ -27,6 +28,7 @@ public final class SolvgramLocatorController: UITableViewController {
 
     public override func viewDidLoad() {
         super.viewDidLoad()
+        self.tableView.backgroundColor = Typ0kAppearance.background
         self.tableView.rowHeight = UITableView.automaticDimension
         self.tableView.estimatedRowHeight = 64
         guard SolvgramServerArchive.serverFeaturesEnabled else {
@@ -97,7 +99,7 @@ public final class SolvgramLocatorController: UITableViewController {
     }
     public override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         if section == 0 {
-            return self.text("The server checks selected profiles about once a minute and sends changes to Saved Messages, even while Solvgram is closed. It tracks names, usernames, photos, bio, emoji status, stories, gifts and other available profile fields. Only data visible to your connected Telegram account can be tracked.", "Сервер проверяет выбранные профили примерно раз в минуту и отправляет изменения в «Избранное», даже когда Solvgram закрыт. Отслеживаются имя, @имя, фото, описание, эмодзи-статус, истории, подарки и другие доступные поля профиля. Доступны только данные, которые Telegram показывает подключённому аккаунту.")
+            return self.text("The server checks selected profiles about once a minute and sends changes to Saved Messages, even while typ0k is closed. It tracks names, usernames, photos, bio, emoji status, stories, gifts and other available profile fields. Only data visible to your connected Telegram account can be tracked.", "Сервер проверяет выбранные профили примерно раз в минуту и отправляет изменения в «Избранное», даже когда typ0k закрыт. Отслеживаются имя, @имя, фото, описание, эмодзи-статус, истории, подарки и другие доступные поля профиля. Доступны только данные, которые Telegram показывает подключённому аккаунту.")
         }
         if section == 1 { return self.text("Tap a profile to pause, resume or remove it. The first check saves its initial state. Telegram rate limits may delay checks.", "Нажмите на профиль, чтобы приостановить, возобновить или удалить отслеживание. Первая проверка сохраняет исходное состояние. Ограничения Telegram могут задерживать проверки.") }
         return nil
@@ -105,13 +107,14 @@ public final class SolvgramLocatorController: UITableViewController {
 
     public override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+        cell.backgroundColor = Typ0kAppearance.surface
         var content = cell.defaultContentConfiguration()
         content.textProperties.numberOfLines = 0
         content.secondaryTextProperties.numberOfLines = 0
         let connected = self.context.solvgramServerArchive.currentState.connected
         if indexPath.section == 0 {
             content.text = self.text("Locator", "Локатор")
-            content.image = SolvgramSettingsIcons.image(named: "locator")
+            content.image = SolvIcon(symbol: "location").image(side: 34, traits: self.traitCollection)
             if !connected { content.secondaryText = self.text("Connect the server to start", "Подключите сервер для начала работы") }
             else if self.failure { content.secondaryText = self.text("Could not refresh. Pull to retry.", "Не удалось обновить. Потяните вниз для повтора.") }
             else if self.busy && self.state == nil { content.secondaryText = self.text("Loading…", "Загрузка…") }
@@ -135,7 +138,7 @@ public final class SolvgramLocatorController: UITableViewController {
             }
         } else {
             content.text = connected ? self.text("Add Profile", "Добавить профиль") : self.text("Connect Server", "Подключить сервер")
-            content.textProperties.color = self.busy ? .tertiaryLabel : .systemBlue
+            content.textProperties.color = self.busy ? .tertiaryLabel : Typ0kAppearance.mint
         }
         let actionable = indexPath.section == 2 || (indexPath.section == 1 && !(self.state?.profiles.isEmpty ?? true))
         cell.isUserInteractionEnabled = !actionable || !self.busy

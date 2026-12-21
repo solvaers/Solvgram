@@ -15,7 +15,7 @@
 /* Example: Hide "All Chats" */
 "Settings.Folders.AllChatsHidden" = "Amaga \"%@\"";
 "Settings.Folders.RememberLast" = "Obrir l'última carpeta";
-"Settings.Folders.RememberLast.Notice" = "Solvgram obrirà l'última carpeta utilitzada després de reiniciar o canviar de compte.";
+"Settings.Folders.RememberLast.Notice" = "typ0k obrirà l'última carpeta utilitzada després de reiniciar o canviar de compte.";
 
 "Settings.Folders.CompactNames" = "Espaiat més petit";
 "Settings.Folders.AllChatsTitle" = "Títol \"Tots els xats\"";
@@ -83,7 +83,7 @@
 "Common.RestartRequired" = "Reinici requerit";
 "Common.RestartNow" = "Reiniciar Ara";
 "Common.OpenTelegram" = "Obrir Telegram";
-"Common.UseTelegramForPremium" = "Recorda que per obtenir Telegram Premium, has d'utilitzar l'aplicació oficial de Telegram. Un cop hagis obtingut Telegram Premium, totes les seves funcions estaran disponibles a Solvgram.";
+"Common.UseTelegramForPremium" = "Recorda que per obtenir Telegram Premium, has d'utilitzar l'aplicació oficial de Telegram. Un cop hagis obtingut Telegram Premium, totes les seves funcions estaran disponibles a typ0k.";
 
 "Message.HoldToShowOrReport" = "Mantingues per Mostrar o Informar.";
 
@@ -97,7 +97,7 @@
 "ContextMenu.SelectFromUser" = "Seleccionar de l'Autor";
 
 "Settings.ContextMenu" = "MENÚ CONTEXTUAL";
-"Settings.ContextMenu.Notice" = "Les entrades desactivades estaran disponibles al submenú \"Solvgram\".";
+"Settings.ContextMenu.Notice" = "Les entrades desactivades estaran disponibles al submenú \"typ0k\".";
 
 
 "Settings.ChatSwipeOptions" = "Opcions desplaçament de la llista de xats";
@@ -138,7 +138,7 @@
 "Settings.hideChannelBottomButton" = "Amaga el panell inferior del canal";
 
 "Settings.CallConfirmation" = "Confirmació de trucada";
-"Settings.CallConfirmation.Notice" = "Solvgram et demanarà la teva confirmació abans de fer una trucada.";
+"Settings.CallConfirmation.Notice" = "typ0k et demanarà la teva confirmació abans de fer una trucada.";
 
 /* Confirmation before making a Call */
 "CallConfirmation.Audio.Title" = "Vols fer una trucada?";

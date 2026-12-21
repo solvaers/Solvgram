@@ -5,12 +5,10 @@ name: Build IPA
 # Telegram version is "app"). The build number is internal and never appears in release names.
 #
 # Needs two repository secrets, SOLVGRAM_API_ID and SOLVGRAM_API_HASH (your own, from my.telegram.org); the
-# build configuration is made from them with the bundle id given below. A full configuration JSON in the
-# secret SOLVGRAM_BUILD_CONFIGURATION, when present, is used instead.
+# build configuration is made from them with the bundle id given below.
 #
-# Signing: the IPA is ad-hoc signed without provisioning profiles (--disableProvisioningProfiles), to be
-# re-signed on install. Make.py still reads the push environment from a profile issued for
-# <team_id>.<bundle_id>, so the job writes one for it, signed with a throwaway key. A real codesigning
+# Signing: rules_apple requires profile metadata for device builds. The CI profile is only
+# for packaging. The IPA is ad-hoc signed and must be re-signed on install. A real codesigning
 # directory (profiles/ and certs/) can be given as the secret SOLVGRAM_CODESIGNING, as
 # `tar -czf - -C <dir> . | base64`.
 
@@ -26,9 +24,9 @@ on:
         type: boolean
         default: false
       bundle_id:
-        description: Bundle ID (when no SOLVGRAM_BUILD_CONFIGURATION secret)
+        description: Bundle ID
         type: string
-        default: app.solvgram
+        default: com.typ0k.app
 
 permissions:
   contents: write
@@ -81,21 +79,18 @@ jobs:
 
       - name: Write build configuration
         env:
-          SOLVGRAM_BUILD_CONFIGURATION: ${{ secrets.SOLVGRAM_BUILD_CONFIGURATION }}
           SOLVGRAM_API_ID: ${{ secrets.SOLVGRAM_API_ID }}
           SOLVGRAM_API_HASH: ${{ secrets.SOLVGRAM_API_HASH }}
           BUNDLE_ID: ${{ inputs.bundle_id }}
         run: |
           mkdir -p "$RUNNER_TEMP/solvgram"
           CONFIG="$RUNNER_TEMP/solvgram/configuration.json"
-          if [ -n "$SOLVGRAM_BUILD_CONFIGURATION" ]; then
-            printf '%s' "$SOLVGRAM_BUILD_CONFIGURATION" > "$CONFIG"
-          elif [ -n "$SOLVGRAM_API_ID" ] && [ -n "$SOLVGRAM_API_HASH" ]; then
+          if [ -n "$SOLVGRAM_API_ID" ] && [ -n "$SOLVGRAM_API_HASH" ]; then
             python3 - "$CONFIG" <<'PY'
           import json, os, sys
           json.dump({
               "sg_config": "{}",
-              "bundle_id": os.environ.get("BUNDLE_ID") or "app.solvgram",
+              "bundle_id": os.environ.get("BUNDLE_ID") or "com.typ0k.app",
               "api_id": os.environ["SOLVGRAM_API_ID"].strip(),
               "api_hash": os.environ["SOLVGRAM_API_HASH"].strip(),
               "team_id": "SOLVGRAM00",
@@ -126,23 +121,36 @@ jobs:
             printf '%s' "$SOLVGRAM_CODESIGNING" | base64 --decode | tar -xzf - -C "$DIR"
             exit 0
           fi
-          # A stand-in profile for the main app: only its application identifier and push environment are read.
-          read TEAM_ID BUNDLE_ID < <(python3 -c 'import json,sys;c=json.load(open(sys.argv[1]));print(c["team_id"], c["bundle_id"])' "$RUNNER_TEMP/solvgram/configuration.json")
-          cat > "$RUNNER_TEMP/solvgram/profile.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>Name</key><string>Solvgram CI</string>
-            <key>TeamIdentifier</key><array><string>${TEAM_ID}</string></array>
-            <key>Entitlements</key>
-            <dict>
-              <key>application-identifier</key><string>${TEAM_ID}.${BUNDLE_ID}</string>
-              <key>aps-environment</key><string>production</string>
-            </dict>
-          </dict>
-          </plist>
-          PLIST
+          # Match the fields read by rules_apple's provisioning_profile_tool.
+          python3 - "$RUNNER_TEMP/solvgram" <<'PY'
+          import json, plistlib, sys, uuid
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+
+          root = Path(sys.argv[1])
+          config = json.loads((root / "configuration.json").read_text())
+          team = config["team_id"]
+          bundle = config["bundle_id"]
+          created = datetime.now(timezone.utc).replace(tzinfo=None)
+          profile = {
+              "AppIDName": bundle,
+              "ApplicationIdentifierPrefix": [team],
+              "CreationDate": created,
+              "ExpirationDate": created + timedelta(days=2),
+              "Platform": ["iOS"],
+              "Name": "Solvgram CI",
+              "TeamIdentifier": [team],
+              "TeamName": "Solvgram CI",
+              "TimeToLive": 2,
+              "UUID": str(uuid.uuid4()).upper(),
+              "Version": 1,
+              "Entitlements": {
+                  "application-identifier": f"{team}.{bundle}",
+                  "aps-environment": "production",
+              },
+          }
+          (root / "profile.plist").write_bytes(plistlib.dumps(profile))
+          PY
           openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=Solvgram CI" \
             -keyout "$RUNNER_TEMP/solvgram/ci.key" -out "$RUNNER_TEMP/solvgram/ci.crt" 2>/dev/null
           openssl smime -sign -nodetach -binary -outform der \
@@ -165,21 +173,66 @@ jobs:
           echo "SOLVGRAM_VERSION=$SOLVGRAM_VERSION" >> "$GITHUB_ENV"
           echo "Solvgram $SOLVGRAM_VERSION, Telegram $APP_VERSION (internal build $BUILD_NUMBER)"
 
+      - name: Restore compiled Swift modules
+        id: swift-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/bazel-cache
+          key: swift-v1-${{ runner.arch }}-${{ hashFiles('versions.json', 'MODULE.bazel.lock', '.bazelrc', 'solvgram.bazelrc') }}
+
       - name: Build
         run: |
+          # Only Swift compilation can use this shared disk cache. Keep the Objective-C
+          # BuildConfig, linked binaries, signing and packaging on this runner.
+          echo 'build --modify_execution_info=(?!SwiftCompile$|SwiftDeriveFiles$).*=+no-cache' >> solvgram.bazelrc
           python3 -u build-system/Make/Make.py \
             --overrideXcodeVersion \
             --cacheDir "$RUNNER_TEMP/bazel-cache" \
             build \
             --configurationPath "$RUNNER_TEMP/solvgram/configuration.json" \
             --codesigningInformationPath "$CODESIGNING_PATH" \
-            --disableProvisioningProfiles \
             --configuration=release_arm64 \
             --buildNumber="$BUILD_NUMBER" \
             --outputBuildArtifactsPath "$RUNNER_TEMP/artifacts"
-          mv "$RUNNER_TEMP/artifacts/Solvgram.ipa" "$RUNNER_TEMP/artifacts/Solvgram.ipa"
-          mv "$RUNNER_TEMP/artifacts/Solvgram.DSYMs.zip" "$RUNNER_TEMP/artifacts/Solvgram.DSYMs.zip"
-          ls -la "$RUNNER_TEMP/artifacts"
+          mv "$RUNNER_TEMP/artifacts/Solvgram.ipa" "$RUNNER_TEMP/artifacts/typ0k.ipa"
+          mv "$RUNNER_TEMP/artifacts/Solvgram.DSYMs.zip" "$RUNNER_TEMP/artifacts/typ0k.DSYMs.zip"
+
+      - name: Check cache before sharing
+        id: check-cache
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import json, mmap, os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          config = json.loads((root / "solvgram/configuration.json").read_text())
+          credentials = [config[key].encode() for key in ("api_id", "api_hash")]
+          size = 0
+          for path in (root / "bazel-cache").rglob("*"):
+              if path.is_symlink():
+                  print("::warning::Skipping cache upload because it includes a symbolic link.")
+                  break
+              if path.is_file() and path.stat().st_size:
+                  with path.open("rb") as source, mmap.mmap(source.fileno(), 0, access=mmap.ACCESS_READ) as data:
+                      size += len(data)
+                      if any(data.find(value) != -1 for value in credentials):
+                          print("::warning::Skipping cache upload because it includes build credentials.")
+                          break
+          else:
+              print(f"Checked {size // (1024 * 1024)} MiB of cached Swift outputs.")
+              if size:
+                  with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                      print("share=true", file=output)
+          PY
+
+      - name: Save compiled Swift modules
+        if: steps.swift-cache.outputs.cache-hit != 'true' && steps.check-cache.outputs.share == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/bazel-cache
+          key: ${{ steps.swift-cache.outputs.cache-primary-key }}
 
       - name: Disk usage after the build
         if: always()
@@ -188,10 +241,11 @@ jobs:
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Solvgram-${{ env.APP_VERSION }}-${{ env.BUILD_NUMBER }}
+          name: typ0k-${{ env.APP_VERSION }}-${{ env.BUILD_NUMBER }}
+          if-no-files-found: error
           path: |
-            ${{ runner.temp }}/artifacts/Solvgram.ipa
-            ${{ runner.temp }}/artifacts/Solvgram.DSYMs.zip
+            ${{ runner.temp }}/artifacts/typ0k.ipa
+            ${{ runner.temp }}/artifacts/typ0k.DSYMs.zip
           retention-days: 30
 
       - name: Publish release
@@ -205,9 +259,9 @@ jobs:
           if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
           # One release per Solvgram version: bump "solvgram" in versions.json first.
           gh release create "v$SOLVGRAM_VERSION" \
-            "$RUNNER_TEMP/artifacts/Solvgram.ipa" \
+            "$RUNNER_TEMP/artifacts/typ0k.ipa" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Solvgram $SOLVGRAM_VERSION" \
+            --title "typ0k $SOLVGRAM_VERSION" \
             --generate-notes \
             --notes 'The IPA is ad-hoc signed and requires re-signing before installation.' \
             "${args[@]}"

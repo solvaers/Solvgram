@@ -301,7 +301,7 @@ static NSArray<NSArray<LMCategory *> *> *LMGroups(void) {
     ]);
 
     LMCategory *messageMenu = Cat(L(@"Message Menu", @"Меню сообщения"), L(@"What a long-press shows", @"Что показывать по долгому нажатию"), @"message-menu", indigo, @[
-        Section(nil, L(@"Hidden items stay in the “Solvgram” submenu.", @"Выключенные пункты остаются в подменю «Solvgram»."), NO, @[
+        Section(nil, L(@"Hidden items stay in the “typ0k” submenu.", @"Выключенные пункты остаются в подменю «typ0k»."), NO, @[
             Switch(L(@"Save to Saved Messages", @"В «Избранное»"), nil, @"bookmark.fill", blue, @"contextShowSaveToCloud"),
             Switch(L(@"Forward Without Author", @"Переслать без автора"), nil, @"arrowshape.turn.up.right.fill", teal, @"contextShowHideForwardName"),
             Switch(L(@"Select from User", @"Выбрать от пользователя"), nil, @"checkmark.circle.fill", green, @"contextShowSelectFromUser"),
@@ -388,7 +388,7 @@ static NSArray<NSArray<LMCategory *> *> *LMGroups(void) {
     LMCategory *appearance = Cat(L(@"Appearance", @"Оформление"), L(@"App icon, language, star balance", @"Иконка, язык, баланс звёзд"), @"appearance", pink, @[
         Section(nil, nil, NO, @[
             Open(L(@"App Icon", @"Иконка приложения"), nil, @"app.fill", blue, @"appIcons"),
-            Choice(L(@"Solvgram Language", @"Язык Solvgram"), @"globe", teal, @"solvgramLanguage"),
+            Choice(L(@"typ0k Language", @"Язык typ0k"), @"globe", teal, @"solvgramLanguage"),
         ]),
         Section(L(@"Stars", @"Звёзды"), L(@"The balance is only shown to you. Nothing changes on the server, and paying still uses your real balance.",
                                             @"Баланс видите только вы. На сервере ничего не меняется, оплата идёт с настоящего баланса."), NO, @[
@@ -476,8 +476,8 @@ static void LMMarkRestartNeeded(void) {
 
 static void LMRestartNow(void) {
     UNMutableNotificationContent *content = [UNMutableNotificationContent new];
-    content.title = @"Solvgram";
-    content.body = L(@"Settings applied. Tap to open Solvgram.", @"Настройки применены. Нажмите, чтобы открыть Solvgram.");
+    content.title = @"typ0k";
+    content.body = L(@"Settings applied. Tap to open typ0k.", @"Настройки применены. Нажмите, чтобы открыть typ0k.");
     UNNotificationRequest *request = [UNNotificationRequest requestWithIdentifier:@"SolvgramRestart"
                                                                           content:content
                                                                           trigger:[UNTimeIntervalNotificationTrigger triggerWithTimeInterval:1.0 repeats:NO]];
@@ -502,9 +502,9 @@ static UIBarButtonItem *LMRestartItem(UIViewController *target) {
 @implementation UIViewController (LMRestart)
 - (void)lm_restartPressed {
     UIAlertController *sheet = [UIAlertController alertControllerWithTitle:nil
-                                                                   message:L(@"Solvgram will close to apply the changes. Open it again from the notification.", @"Solvgram закроется, чтобы применить изменения. Откройте его снова из уведомления.")
+                                                                   message:L(@"typ0k will close to apply the changes. Open it again from the notification.", @"typ0k закроется, чтобы применить изменения. Откройте его снова из уведомления.")
                                                             preferredStyle:UIAlertControllerStyleActionSheet];
-    [sheet addAction:[UIAlertAction actionWithTitle:L(@"Restart Solvgram", @"Перезапустить Solvgram") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+    [sheet addAction:[UIAlertAction actionWithTitle:L(@"Restart typ0k", @"Перезапустить typ0k") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
         LMRestartNow();
     }]];
     [sheet addAction:[UIAlertAction actionWithTitle:L(@"Later", @"Позже") style:UIAlertActionStyleCancel handler:nil]];
@@ -973,7 +973,7 @@ static NSString *LMGhostStatus(BOOL enabled, BOOL compact) {
     if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) {
         LMUpdateLanguage();
         _groups = LMGroups();
-        self.navigationItem.backButtonTitle = @"Solvgram";
+        self.navigationItem.backButtonTitle = @"typ0k";
         self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     }
     return self;
@@ -1028,7 +1028,7 @@ static NSString *LMGhostStatus(BOOL enabled, BOOL compact) {
     UIView *v = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 0, 150)];
     UIImageView *icon = [[UIImageView alloc] initWithImage:LMAppIcon(72)];
     UILabel *title = [UILabel new];
-    title.text = @"Solvgram";
+    title.text = @"typ0k";
     title.font = [UIFont systemFontOfSize:28 weight:UIFontWeightBold];
     UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[icon, title]];
     stack.axis = UILayoutConstraintAxisVertical;

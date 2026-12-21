@@ -175,7 +175,7 @@ private enum DebugLogAction {
         switch self {
         case .sendLogs: return "Logs"
         case .sendOneLog: return "Latest Logs"
-        case .sgSendLogs: return "Solvgram Logs" // MARK: Solvgram
+        case .sgSendLogs: return "typ0k Logs" // MARK: Solvgram
         case .sendShareLogs: return "Share Logs"
         case .sendGroupCallLogs: return "Group Call Logs"
         case .sendNotificationLogs: return "Notification Logs"
@@ -268,7 +268,7 @@ private enum DebugLogAction {
         case .sendOneLog, .sgSendLogs:
             let logCollectionSignal = self == .sgSendLogs ? SGLogger.shared.collectLogs() : Logger.shared.collectLogs()
             let fileName = self == .sgSendLogs ? "Log-iOS-Solvgram.txt" : "Log-iOS-Short.txt"
-            let appName = self == .sgSendLogs ? "Solvgram" : "Telegram"
+            let appName = self == .sgSendLogs ? "typ0k" : "Telegram"
             //
             let _ = (logCollectionSignal // MARK: Solvgram
                 |> deliverOnMainQueue).start(next: { logs in
@@ -1028,14 +1028,14 @@ private enum DebugControllerEntry: ItemListNodeEntry {
         switch self {
         // MARK: Solvgram
         case .SGDebug:
-            return ItemListDisclosureItem(presentationData: presentationData, title: "Solvgram Debug", label: "", sectionId: self.section, style: .blocks, action: {
+            return ItemListDisclosureItem(presentationData: presentationData, title: "typ0k Debug", label: "", sectionId: self.section, style: .blocks, action: {
                 guard let context = arguments.context else {
                     return
                 }
                 arguments.pushController(sgDebugController(context: context))
             })
         case .sendSGLogs:
-            return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: "Send Solvgram Logs", label: "", sectionId: self.section, style: .blocks, action: {
+            return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: "Send typ0k Logs", label: "", sectionId: self.section, style: .blocks, action: {
                 let presentationData = arguments.sharedContext.currentPresentationData.with { $0 }
                 let actionSheet = ActionSheetController(presentationData: presentationData)
                 var items: [ActionSheetButtonItem] = []

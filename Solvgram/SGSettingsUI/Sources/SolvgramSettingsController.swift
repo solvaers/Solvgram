@@ -51,64 +51,26 @@ private func solvSetBool(_ keys: [String], _ value: Bool) {
 
 // MARK: - Icons
 
-private struct SolvIcon: Equatable {
+struct SolvIcon: Equatable {
     let symbol: String
-    let rgb: UInt32
-}
 
-nonisolated(unsafe) private var solvIconCache: [String: UIImage] = [:]
-
-/// An SF Symbol on a rounded tile, like the icons of the current system Settings: one color with a
-/// barely-there vertical shading, no gloss, no shadow.
-private func solvIconImage(_ icon: SolvIcon) -> UIImage? {
-    return solvIconImage(icon, side: 30.0)
-}
-
-private func solvIconImage(_ icon: SolvIcon, side: CGFloat) -> UIImage? {
-    if icon.symbol.hasPrefix("solvgram.") {
-        return SolvgramSettingsIcons.image(named: String(icon.symbol.dropFirst("solvgram.".count)), side: side)
-    }
-    let key = "\(icon.symbol)|\(icon.rgb)|\(side)"
-    if let image = solvIconCache[key] {
-        return image
-    }
-    let base = UIColor(rgb: icon.rgb)
-    var hue: CGFloat = 0.0, saturation: CGFloat = 0.0, brightness: CGFloat = 0.0, alpha: CGFloat = 0.0
-    base.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
-    let top = UIColor(hue: hue, saturation: saturation * 0.92, brightness: min(1.0, brightness * 1.05), alpha: 1.0)
-    let bottom = UIColor(hue: hue, saturation: min(1.0, saturation * 1.04), brightness: brightness * 0.95, alpha: 1.0)
-    let rect = CGRect(x: 0.0, y: 0.0, width: side, height: side)
-    let image = UIGraphicsImageRenderer(size: rect.size).image { context in
-        let cg = context.cgContext
-        cg.saveGState()
-        UIBezierPath(ovalIn: rect).addClip()
-        if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [top.cgColor, bottom.cgColor] as CFArray, locations: [0.0, 1.0]) {
-            cg.drawLinearGradient(gradient, start: CGPoint(x: 0.0, y: 0.0), end: CGPoint(x: 0.0, y: side), options: [])
+    func image(side: CGFloat, traits: UITraitCollection) -> UIImage {
+        let accent = Typ0kAppearance.mint.resolvedColor(with: traits)
+        let size = CGSize(width: side, height: side)
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            accent.withAlphaComponent(0.11).setFill()
+            UIBezierPath(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: side * 0.32).fill()
+            let configuration = UIImage.SymbolConfiguration(pointSize: side * 0.55, weight: .medium)
+            guard let glyph = UIImage(systemName: self.symbol, withConfiguration: configuration)?.withTintColor(accent, renderingMode: .alwaysOriginal) else {
+                return
+            }
+            let scale = side * 0.6 / max(glyph.size.width, glyph.size.height)
+            let width = glyph.size.width * scale
+            let height = glyph.size.height * scale
+            glyph.draw(in: CGRect(x: (side - width) / 2, y: (side - height) / 2, width: width, height: height))
         }
-        cg.restoreGState()
-
-        let configuration = UIImage.SymbolConfiguration(pointSize: side * 0.5, weight: .medium)
-        guard let glyph = (UIImage(systemName: icon.symbol, withConfiguration: configuration) ?? UIImage(systemName: "gearshape.fill", withConfiguration: configuration))?.withTintColor(.white, renderingMode: .alwaysOriginal) else {
-            return
-        }
-        let scale = min(1.0, (side * 0.6) / max(glyph.size.width, glyph.size.height))
-        let size = CGSize(width: glyph.size.width * scale, height: glyph.size.height * scale)
-        glyph.draw(in: CGRect(x: (side - size.width) / 2.0, y: (side - size.height) / 2.0, width: size.width, height: size.height))
     }
-    solvIconCache[key] = image
-    return image
 }
-
-private let blue: UInt32 = 0x007AFF
-private let green: UInt32 = 0x34C759
-private let indigo: UInt32 = 0x5856D6
-private let orange: UInt32 = 0xFF9500
-private let pink: UInt32 = 0xFF2D55
-private let purple: UInt32 = 0xAF52DE
-private let red: UInt32 = 0xFF3B30
-private let teal: UInt32 = 0x30B0C7
-private let gray: UInt32 = 0x8E8E93
-private let cyan: UInt32 = 0x32ADE6
 
 // MARK: - Model
 
@@ -122,8 +84,6 @@ private enum SolvRowKind: Equatable {
     case action(title: String, destructive: Bool)
     /// A large title, or a screen's big icon with its title and description.
     case hero(title: String, subtitle: String?, icon: SolvIcon?)
-    /// The menu's header: the app icon and the app's name, large.
-    case appHeader(title: String)
 }
 
 private struct SolvRow {
@@ -149,7 +109,7 @@ private struct SolvRow {
             return title
         case let .activity(title, subtitle, _, _):
             return title + " " + (subtitle ?? "")
-        case .slider, .input, .hero, .appHeader:
+        case .slider, .input, .hero:
             return ""
         }
     }
@@ -264,13 +224,13 @@ private func solvScreen(env: SolvEnv, title: @escaping () -> String, peers: Sign
 }
 
 private func solvAskToRestart(env: SolvEnv) {
-    let alert = UIAlertController(title: nil, message: L("Solvgram will close to apply the changes. Open it again from the notification.", "Solvgram закроется, чтобы применить изменения. Откройте его снова из уведомления."), preferredStyle: .alert)
+    let alert = UIAlertController(title: nil, message: L("typ0k will close to apply the changes. Open it again from the notification.", "typ0k закроется, чтобы применить изменения. Откройте его снова из уведомления."), preferredStyle: .alert)
     alert.addAction(UIAlertAction(title: L("Later", "Позже"), style: .cancel))
     alert.addAction(UIAlertAction(title: L("Restart", "Перезапустить"), style: .default, handler: { _ in
         // iOS does not let an app relaunch itself: a notification opens Solvgram again.
         let content = UNMutableNotificationContent()
-        content.title = "Solvgram"
-        content.body = L("Settings applied. Tap to open Solvgram.", "Настройки применены. Нажмите, чтобы открыть Solvgram.")
+        content.title = "typ0k"
+        content.body = L("Settings applied. Tap to open typ0k.", "Настройки применены. Нажмите, чтобы открыть typ0k.")
         let request = UNNotificationRequest(identifier: "SolvgramRestart", content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1.0, repeats: false))
         UNUserNotificationCenter.current().add(request, withCompletionHandler: { _ in
             DispatchQueue.main.async {
@@ -283,13 +243,15 @@ private func solvAskToRestart(env: SolvEnv) {
     env.present(alert)
 }
 
-private final class SolvTableController: UITableViewController, UISearchResultsUpdating {
+private final class SolvTableController: UITableViewController, UISearchBarDelegate {
     private let env: SolvEnv
     private let titleText: () -> String
     private let isRoot: Bool
     private let peersSignal: Signal<[EnginePeer.Id: EnginePeer], NoError>
     private let build: (SolvBuild) -> [SolvSection]
     private var peers: [EnginePeer.Id: EnginePeer] = [:]
+    private var iconHeader: SolvgramAppIconHeaderView?
+    private var searchBar: UISearchBar?
     private var query = ""
     private var sections: [SolvSection] = []
     private var disposable: Disposable?
@@ -332,6 +294,7 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
         self.tableView.register(SolvHeroCell.self, forCellReuseIdentifier: "hero")
         self.tableView.register(SolvSliderCell.self, forCellReuseIdentifier: "slider")
         self.tableView.register(SolvInputCell.self, forCellReuseIdentifier: "input")
+        self.tableView.backgroundColor = Typ0kAppearance.background
         self.tableView.keyboardDismissMode = .onDrag
         self.tableView.rowHeight = UITableView.automaticDimension
         self.tableView.estimatedRowHeight = 64.0
@@ -344,15 +307,23 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
         }
         self.navigationItem.largeTitleDisplayMode = .never
         if self.isRoot {
-            let searchController = UISearchController(searchResultsController: nil)
-            searchController.searchResultsUpdater = self
-            searchController.obscuresBackgroundDuringPresentation = false
-            searchController.searchBar.placeholder = L("Search", "Поиск")
-            self.navigationItem.searchController = searchController
-            self.navigationItem.hidesSearchBarWhenScrolling = false
-            self.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in
-                self?.env.close()
-            })
+            let icons = SolvgramAppIconHeaderView()
+            let search = UISearchBar()
+            search.searchBarStyle = .minimal
+            search.delegate = self
+            search.searchTextField.backgroundColor = Typ0kAppearance.surface
+            search.searchTextField.layer.cornerRadius = 18
+            search.searchTextField.layer.cornerCurve = .continuous
+            search.searchTextField.clipsToBounds = true
+            self.iconHeader = icons
+            self.searchBar = search
+            let header = UIStackView(arrangedSubviews: [icons, search])
+            header.axis = .vertical
+            header.frame = CGRect(x: 0, y: 0, width: self.tableView.bounds.width, height: 280)
+            header.isLayoutMarginsRelativeArrangement = true
+            header.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8)
+            self.tableView.tableHeaderView = header
+            self.navigationItem.rightBarButtonItem = UIBarButtonItem(title: L("Done", "Готово"), style: .done, target: self, action: #selector(self.closeMenu))
         }
         let sharedData = self.env.context.sharedContext.accountManager.sharedData(keys: [ApplicationSpecificSharedDataKeys.callListSettings, ApplicationSpecificSharedDataKeys.experimentalUISettings])
         |> map { _ -> Void in
@@ -368,12 +339,43 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
         })
     }
 
-    func updateSearchResults(for searchController: UISearchController) {
-        let query = searchController.searchBar.text ?? ""
-        if query != self.query {
-            self.query = query
-            self.reload()
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        guard let header = self.tableView.tableHeaderView else { return }
+        let size = CGSize(width: self.tableView.bounds.width, height: UIView.layoutFittingCompressedSize.height)
+        let height = header.systemLayoutSizeFitting(size, withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
+        let fittedSize = CGSize(width: size.width, height: ceil(height))
+        if header.frame.size != fittedSize {
+            header.frame.size = fittedSize
+            self.tableView.tableHeaderView = header
         }
+    }
+
+    func searchBarTextDidBeginEditing(_ searchBar: UISearchBar) {
+        searchBar.setShowsCancelButton(true, animated: true)
+        let offset = searchBar.frame.minY - self.tableView.adjustedContentInset.top
+        self.tableView.setContentOffset(CGPoint(x: 0, y: offset), animated: !UIAccessibility.isReduceMotionEnabled)
+    }
+
+    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+        self.query = searchText
+        self.reload()
+    }
+
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        searchBar.resignFirstResponder()
+    }
+
+    func searchBarTextDidEndEditing(_ searchBar: UISearchBar) {
+        searchBar.setShowsCancelButton(false, animated: true)
+    }
+
+    func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
+        searchBar.text = ""
+        searchBar.resignFirstResponder()
+        self.query = ""
+        self.reload()
+        self.tableView.setContentOffset(CGPoint(x: 0, y: -self.tableView.adjustedContentInset.top), animated: !UIAccessibility.isReduceMotionEnabled)
     }
 
     @objc private func contentSizeChanged() {
@@ -386,6 +388,15 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
         guard !self.updatingRows else {
             self.reloadPending = true
             return
+        }
+        if let icons = self.iconHeader {
+            self.searchBar?.placeholder = L("Search", "Поиск")
+            self.navigationItem.rightBarButtonItem?.title = L("Done", "Готово")
+            let bindings = self.env.context.sharedContext.applicationBindings
+            icons.update(title: "typ0k", isRussian: SolvgramSettings.isRussian, getActiveName: bindings.getAlternateIconName, availableNames: bindings.getAvailableAlternateIcons().map(\.name), onSelect: { [weak self] name, completion in
+                guard self != nil else { completion(false); return }
+                bindings.requestSetAlternateIconName(name, completion)
+            })
         }
         let title = self.titleText()
         if self.title != title {
@@ -421,9 +432,7 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
                 // updates to the row actually displayed by each cell instead.
                 if let cell = cell as? SolvRenderedCell, let section = cell.representedSection, section < sections.count,
                    let row = sections[section].rows.first(where: { $0.id == cell.representedRowID }) {
-                    let appHeader: Bool
-                    if case .appHeader = row.kind { appHeader = true } else { appHeader = false }
-                    if appHeader || cell.representedKind != row.kind || cell.representedIndent != row.indent {
+                    if cell.representedKind != row.kind || cell.representedIndent != row.indent {
                         self.configure(cell, row: row, section: section)
                     }
                 }
@@ -454,14 +463,19 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
             self.tableView.reloadData()
         }
         if solvNeedsRestart {
-            if self.navigationItem.rightBarButtonItem == nil {
-                self.navigationItem.setRightBarButton(UIBarButtonItem(title: L("Restart", "Перезапуск"), primaryAction: UIAction { [weak self] _ in
+            let position: ReferenceWritableKeyPath<UINavigationItem, UIBarButtonItem?> = self.isRoot ? \.leftBarButtonItem : \.rightBarButtonItem
+            if self.navigationItem[keyPath: position] == nil {
+                self.navigationItem[keyPath: position] = UIBarButtonItem(title: L("Restart", "Перезапуск"), primaryAction: UIAction { [weak self] _ in
                     if let env = self?.env {
                         solvAskToRestart(env: env)
                     }
-                }), animated: true)
+                })
             }
         }
+    }
+
+    @objc private func closeMenu() {
+        self.env.close()
     }
 
     override func numberOfSections(in tableView: UITableView) -> Int {
@@ -484,7 +498,7 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
         let row = self.sections[indexPath.section].rows[indexPath.row]
         let identifier: String
         switch row.kind {
-        case .hero, .appHeader:
+        case .hero:
             identifier = "hero"
         case .slider:
             identifier = "slider"
@@ -531,6 +545,9 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
         rendered?.representedSection = section
         rendered?.representedKind = row.kind
         rendered?.representedIndent = row.indent
+        if !(cell is SolvHeroCell) {
+            cell.backgroundColor = Typ0kAppearance.surface
+        }
         let featured = row.id == "ghost" && !self.isRoot
         if let cell = cell as? SolvCell,
            case let .toggle(title, subtitle, _, value, enabled) = row.kind,
@@ -542,7 +559,7 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
                 content.secondaryText = value ? L("Active", "Активен") : L("Off", "Выключен")
                 cell.contentConfiguration = content
             }
-            cell.setToggle(value: value, enabled: enabled, accent: featured ? .systemIndigo : nil, animated: true, onToggle: row.onToggle)
+            cell.setToggle(value: value, enabled: enabled, accent: Typ0kAppearance.mint, animated: true, onToggle: row.onToggle)
             return
         }
         cell.isUserInteractionEnabled = true
@@ -552,13 +569,7 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
         cell.accessibilityHint = nil
         switch row.kind {
         case let .hero(title, subtitle, icon):
-            (cell as? SolvHeroCell)?.update(title: title, subtitle: subtitle, icon: icon.flatMap { solvIconImage($0, side: 64.0) }, large: false)
-        case let .appHeader(title):
-            let bindings = self.env.context.sharedContext.applicationBindings
-            (cell as? SolvHeroCell)?.updateAppHeader(title: title, isRussian: SolvgramSettings.isRussian, getActiveName: bindings.getAlternateIconName, availableNames: bindings.getAvailableAlternateIcons().map(\.name), onSelect: { [weak self] name, completion in
-                guard let self else { completion(false); return }
-                bindings.requestSetAlternateIconName(name, completion)
-            })
+            (cell as? SolvHeroCell)?.update(title: title, subtitle: subtitle, icon: icon?.image(side: 64, traits: self.traitCollection))
         case let .slider(value, steps):
             (cell as? SolvSliderCell)?.update(value: value, steps: steps, onSlide: row.onSlide)
         case let .input(text, placeholder, number):
@@ -578,7 +589,7 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
             content.imageToTextPadding = 0
             if featured {
                 if !accessibilitySize {
-                    content.image = SolvgramSettingsIcons.image(named: "ghost", side: 48)
+                    content.image = SolvgramGhostIcon.image(color: Typ0kAppearance.mint.resolvedColor(with: self.traitCollection), side: 48)
                     content.imageProperties.maximumSize = CGSize(width: 48, height: 48)
                     content.imageToTextPadding = 16
                 }
@@ -591,7 +602,7 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
                 content.directionalLayoutMargins.leading += 30.0
             }
             cell.contentConfiguration = content
-            cell.setToggle(value: value, enabled: enabled, accent: featured ? .systemIndigo : nil, animated: sameRow, onToggle: row.onToggle)
+            cell.setToggle(value: value, enabled: enabled, accent: Typ0kAppearance.mint, animated: sameRow, onToggle: row.onToggle)
             cell.accessoryView?.accessibilityLabel = title
             cell.accessoryView?.accessibilityHint = subtitle
         case let .disclosure(title, label, icon, peer, enabled):
@@ -605,7 +616,9 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
             if let peer {
                 content.image = solvInitialsImage(peer.compactDisplayTitle)
             } else if self.isRoot && self.query.isEmpty {
-                content.image = icon.flatMap(solvIconImage)
+                content.image = icon?.image(side: 34, traits: self.traitCollection)
+                content.imageToTextPadding = 13
+                content.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 16)
             }
             content.textProperties.numberOfLines = 0
             cell.isUserInteractionEnabled = enabled
@@ -636,7 +649,7 @@ private final class SolvTableController: UITableViewController, UISearchResultsU
             content.secondaryTextProperties.color = enabled ? .secondaryLabel : .tertiaryLabel
             cell.contentConfiguration = content
             cell.setAccessory(checked ? .checkmark : .none)
-            cell.tintColor = enabled ? .systemIndigo : .tertiaryLabel
+            cell.tintColor = enabled ? Typ0kAppearance.mint : .tertiaryLabel
             cell.isUserInteractionEnabled = enabled
             cell.accessibilityTraits = [.button]
             if checked { cell.accessibilityTraits.insert(.selected) }
@@ -753,7 +766,6 @@ private final class SolvHeroCell: SolvRenderedCell {
     private let titleLabel = UILabel()
     private let subtitleLabel = UILabel()
     private let stack = UIStackView()
-    private var appIconHeader: SolvgramAppIconHeaderView?
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -786,32 +798,12 @@ private final class SolvHeroCell: SolvRenderedCell {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func update(title: String, subtitle: String?, icon: UIImage?, large: Bool) {
-        self.appIconHeader?.isHidden = true
-        self.titleLabel.isHidden = false
-        self.titleLabel.font = large ? UIFont.systemFont(ofSize: 34.0, weight: .bold) : UIFont.systemFont(ofSize: 22.0, weight: .bold)
+    func update(title: String, subtitle: String?, icon: UIImage?) {
         self.iconView.image = icon
         self.iconView.isHidden = icon == nil
         self.titleLabel.text = title
         self.subtitleLabel.text = subtitle
         self.subtitleLabel.isHidden = subtitle == nil
-    }
-
-    func updateAppHeader(title: String, isRussian: Bool, getActiveName: () -> String?, availableNames: [String], onSelect: @escaping (String?, @escaping (Bool) -> Void) -> Void) {
-        let header: SolvgramAppIconHeaderView
-        if let current = self.appIconHeader {
-            header = current
-        } else {
-            header = SolvgramAppIconHeaderView()
-            self.appIconHeader = header
-            self.stack.insertArrangedSubview(header, at: 0)
-            header.widthAnchor.constraint(equalTo: self.stack.widthAnchor).isActive = true
-        }
-        self.iconView.isHidden = true
-        self.titleLabel.isHidden = true
-        self.subtitleLabel.isHidden = true
-        header.isHidden = false
-        header.update(title: title, isRussian: isRussian, getActiveName: getActiveName, availableNames: availableNames, onSelect: onSelect)
     }
 }
 
@@ -1061,19 +1053,19 @@ private struct SolvCategory {
 private func solvCategories() -> [[SolvCategory]] {
     return [
         [
-            SolvCategory(id: "privacy", title: L("Privacy", "Конфиденциальность"), icon: SolvIcon(symbol: "solvgram.privacy", rgb: indigo), subtitle: L("Ghost Mode, stories, location, phone number", "Режим призрака, истории, геопозиция, номер"), build: solvPrivacy),
-            SolvCategory(id: "messages", title: L("Messages", "Сообщения"), icon: SolvIcon(symbol: "solvgram.messages", rgb: teal), subtitle: L("Saved data, protected content and message menu", "Сохранённые данные, защищённый контент и меню сообщения"), build: solvMessages),
-            SolvCategory(id: "cache", title: L("Solvgram Cache", "Кеш Solvgram"), icon: SolvIcon(symbol: "solvgram.cache", rgb: teal), subtitle: L("Deleted messages, edits, disappearing, stories, media", "Удалённые, правки, исчезающие, истории, медиа"), build: solvCache),
-            SolvCategory(id: "chats", title: L("Chats", "Чаты"), icon: SolvIcon(symbol: "solvgram.chats", rgb: green), subtitle: L("Chat screen, input field, emoji, channels", "Экран чата, поле ввода, эмодзи, каналы"), build: solvChats),
-            SolvCategory(id: "chatList", title: L("Chat List", "Список чатов"), icon: SolvIcon(symbol: "solvgram.chat-list", rgb: cyan), subtitle: L("List, stories, folders, tab bar", "Список, истории, папки, панель вкладок"), build: solvChatList),
-            SolvCategory(id: "voice", title: L("Voice and Video Messages", "Голосовые и кружки"), icon: SolvIcon(symbol: "solvgram.voice", rgb: orange), subtitle: L("Voice changer, speech to text, round videos", "Изменение голоса, расшифровка, кружки"), build: solvVoice),
-            SolvCategory(id: "media", title: L("Media", "Медиа"), icon: SolvIcon(symbol: "solvgram.media", rgb: pink), subtitle: L("Photo quality, video, upload and download speed", "Качество фото, видео, скорость загрузки"), build: solvMedia),
+            SolvCategory(id: "privacy", title: L("Privacy", "Конфиденциальность"), icon: SolvIcon(symbol: "lock.shield"), subtitle: L("Ghost Mode, stories, location, phone number", "Режим призрака, истории, геопозиция, номер"), build: solvPrivacy),
+            SolvCategory(id: "messages", title: L("Messages", "Сообщения"), icon: SolvIcon(symbol: "bubble.left.and.bubble.right"), subtitle: L("Saved data, protected content and message menu", "Сохранённые данные, защищённый контент и меню сообщения"), build: solvMessages),
+            SolvCategory(id: "cache", title: L("typ0k Cache", "Кеш typ0k"), icon: SolvIcon(symbol: "externaldrive"), subtitle: L("Deleted messages, edits, disappearing, stories, media", "Удалённые, правки, исчезающие, истории, медиа"), build: solvCache),
+            SolvCategory(id: "chats", title: L("Chats", "Чаты"), icon: SolvIcon(symbol: "text.bubble"), subtitle: L("Chat screen, input field, emoji, channels", "Экран чата, поле ввода, эмодзи, каналы"), build: solvChats),
+            SolvCategory(id: "chatList", title: L("Chat List", "Список чатов"), icon: SolvIcon(symbol: "rectangle.stack"), subtitle: L("List, stories, folders, tab bar", "Список, истории, папки, панель вкладок"), build: solvChatList),
+            SolvCategory(id: "voice", title: L("Voice and Video Messages", "Голосовые и кружки"), icon: SolvIcon(symbol: "waveform"), subtitle: L("Voice changer, speech to text, round videos", "Изменение голоса, расшифровка, кружки"), build: solvVoice),
+            SolvCategory(id: "media", title: L("Media", "Медиа"), icon: SolvIcon(symbol: "photo.on.rectangle"), subtitle: L("Photo quality, video, upload and download speed", "Качество фото, видео, скорость загрузки"), build: solvMedia),
         ],
         [
-            SolvCategory(id: "translation", title: L("Translation", "Перевод"), icon: SolvIcon(symbol: "solvgram.translation-voice", rgb: purple), subtitle: L("Translator and chat translation", "Переводчик и перевод чатов"), build: solvTranslation),
-            SolvCategory(id: "profiles", title: L("Profiles", "Профили"), icon: SolvIcon(symbol: "solvgram.profiles", rgb: teal), subtitle: L("ID, data center, dates, name colors", "ID, дата-центр, даты, цвета имён"), build: solvProfiles),
-            SolvCategory(id: "locator", title: L("Locator", "Локатор"), icon: SolvIcon(symbol: "solvgram.locator", rgb: teal), subtitle: L("In development", "В разработке"), build: solvLocator),
-            SolvCategory(id: "calls", title: L("Calls and Notifications", "Звонки и уведомления"), icon: SolvIcon(symbol: "solvgram.calls-notifications", rgb: green), subtitle: L("Calls, pinned messages, mentions", "Звонки, закреплённые, упоминания"), build: solvCalls),
+            SolvCategory(id: "translation", title: L("Translation", "Перевод"), icon: SolvIcon(symbol: "character.book.closed"), subtitle: L("Translator and chat translation", "Переводчик и перевод чатов"), build: solvTranslation),
+            SolvCategory(id: "profiles", title: L("Profiles", "Профили"), icon: SolvIcon(symbol: "person.2"), subtitle: L("ID, data center, dates, name colors", "ID, дата-центр, даты, цвета имён"), build: solvProfiles),
+            SolvCategory(id: "locator", title: L("Locator", "Локатор"), icon: SolvIcon(symbol: "location"), subtitle: L("In development", "В разработке"), build: solvLocator),
+            SolvCategory(id: "calls", title: L("Calls and Notifications", "Звонки и уведомления"), icon: SolvIcon(symbol: "bell"), subtitle: L("Calls, pinned messages, mentions", "Звонки, закреплённые, упоминания"), build: solvCalls),
         ],
     ]
 }
@@ -1177,7 +1169,7 @@ private func solvPrivacy(_ b: SolvBuild) -> [SolvSection] {
 
 private func solvCache(_ b: SolvBuild) -> [SolvSection] {
     let env = b.env
-    return [SolvSection(L("Solvgram Cache", "Кеш Solvgram"), SolvgramCacheCategory.allCases.map { category in
+    return [SolvSection(L("typ0k Cache", "Кеш typ0k"), SolvgramCacheCategory.allCases.map { category in
         env.open("cache." + category.rawValue, SolvgramCacheController.name(category), action: { env.push(SolvgramCacheController(context: env.context, category: category)) })
     } + [
         env.open("cache.exceptions", L("Saving Exceptions", "Исключения сохранения"), action: { env.push(SolvgramCaptureExceptionsController(context: env.context)) }),
@@ -1193,7 +1185,7 @@ private func solvMessages(_ b: SolvBuild) -> [SolvSection] {
             }),
         ]),
         SolvSection(L("Saved Data", "Сохранённые данные"), [
-            env.open("cache", L("Solvgram Cache", "Кеш Solvgram"), label: L("Saving and clearing on this device", "Сохранение и очистка на устройстве"), action: {
+            env.open("cache", L("typ0k Cache", "Кеш typ0k"), label: L("Saving and clearing on this device", "Сохранение и очистка на устройстве"), action: {
                 env.push(SolvgramCacheController(context: env.context))
             }),
         ]),
@@ -1211,7 +1203,7 @@ private func solvMessages(_ b: SolvBuild) -> [SolvSection] {
 private func solvMessageMenu(_ b: SolvBuild) -> [SolvSection] {
     let env = b.env
     return [
-        SolvSection(L("Long-Press Menu", "Меню по долгому нажатию"), footer: L("Items switched off stay in the Solvgram submenu.", "Выключенные пункты остаются в подменю Solvgram."), [
+        SolvSection(L("Long-Press Menu", "Меню по долгому нажатию"), footer: L("Items switched off stay in the typ0k submenu.", "Выключенные пункты остаются в подменю typ0k."), [
             env.sgToggle("contextShowSaveToCloud", L("Save to Saved Messages", "В «Избранное»")),
             env.sgToggle("contextShowHideForwardName", L("Forward Without Author", "Переслать без автора")),
             env.sgToggle("contextShowSelectFromUser", L("Select from User", "Выбрать от пользователя")),
@@ -1392,7 +1384,7 @@ private func solvLanguage(_ b: SolvBuild) -> [SolvSection] {
     let followsSystem = chosen != "en" && chosen != "ru"
     let systemIsRussian = NSLocale.preferredLanguages.first?.lowercased().hasPrefix("ru") ?? false
     var rows: [SolvRow] = [
-        SolvRow(id: "useSystemLanguage", kind: .toggle(title: L("Use System Language", "Как в системе"), subtitle: systemIsRussian ? "Русский" : "English", icon: SolvIcon(symbol: "iphone", rgb: gray), value: followsSystem, enabled: true), onToggle: { value in
+        SolvRow(id: "useSystemLanguage", kind: .toggle(title: L("Use System Language", "Как в системе"), subtitle: systemIsRussian ? "Русский" : "English", icon: SolvIcon(symbol: "iphone"), value: followsSystem, enabled: true), onToggle: { value in
             // Off: keep the language shown now, then it can be changed below.
             UserDefaults.standard.set(value ? "system" : (SolvgramSettings.isRussian ? "ru" : "en"), forKey: SolvgramSettings.Key.language)
             solvChanged()
@@ -1409,7 +1401,7 @@ private func solvLanguage(_ b: SolvBuild) -> [SolvSection] {
         }
     }
     return [
-        SolvSection(nil, footer: followsSystem ? L("Solvgram's own screens follow the device language, Russian or English. Turn this off to pick one.", "Экраны Solvgram следуют языку устройства: русский или английский. Выключите, чтобы выбрать язык.") : L("Solvgram's own screens use the language picked above.", "Экраны Solvgram на языке, выбранном выше."), rows),
+        SolvSection(nil, footer: followsSystem ? L("typ0k's own screens follow the device language, Russian or English. Turn this off to pick one.", "Экраны typ0k следуют языку устройства: русский или английский. Выключите, чтобы выбрать язык.") : L("typ0k's own screens use the language picked above.", "Экраны typ0k на языке, выбранном выше."), rows),
     ]
 }
 
@@ -1419,10 +1411,6 @@ private func solvRoot(_ b: SolvBuild) -> [SolvSection] {
     let env = b.env
     let query = b.query.trimmingCharacters(in: .whitespaces).lowercased()
     var sections: [SolvSection] = []
-    if query.isEmpty {
-        sections.append(SolvSection([SolvRow(id: "appHeader", kind: .appHeader(title: "Solvgram"))]))
-    }
-
     if !query.isEmpty {
         // Every row of every screen whose text matches, under "Category · Section".
         var found: [SolvSection] = []
@@ -1448,12 +1436,12 @@ private func solvRoot(_ b: SolvBuild) -> [SolvSection] {
     }
 
     var topRows: [SolvRow] = [
-        env.open("solvgramLanguage", L("Language", "Язык"), label: solvLanguageLabel(), icon: SolvIcon(symbol: "solvgram.translation-voice", rgb: blue), action: {
+        env.open("solvgramLanguage", L("Language", "Язык"), label: solvLanguageLabel(), icon: SolvIcon(symbol: "globe"), action: {
             env.push(solvScreen(env: env, title: { L("Language", "Язык") }, build: solvLanguage))
         }),
     ]
     if env.bridge.isAvailable("appBadge").boolValue {
-        topRows.append(env.open("appBadge", L("App Badge", "Бейдж приложения"), icon: SolvIcon(symbol: "solvgram.app-badge", rgb: 0xF477A0), action: { env.openAppBadge() }))
+        topRows.append(env.open("appBadge", L("App Badge", "Бейдж приложения"), icon: SolvIcon(symbol: "app.badge"), action: { env.openAppBadge() }))
     }
     sections.append(SolvSection(topRows))
 
@@ -1477,7 +1465,7 @@ private func solvRoot(_ b: SolvBuild) -> [SolvSection] {
             })
         }
         if index == 1 {
-            rows.append(env.open("sessionBackup", L("Session Backup", "Резервная копия сессий"), icon: SolvIcon(symbol: "solvgram.accounts", rgb: gray), action: {
+            rows.append(env.open("sessionBackup", L("Session Backup", "Резервная копия сессий"), icon: SolvIcon(symbol: "person.crop.circle"), action: {
                 env.push(SolvgramSessionBackupController(context: env.context))
             }))
         }
@@ -1487,7 +1475,7 @@ private func solvRoot(_ b: SolvBuild) -> [SolvSection] {
     // Solvgram has its own major.minor version, separate from the Telegram version it is built on.
     let solvgramVersion = Bundle.main.infoDictionary?["SolvgramVersion"] as? String ?? ""
     let telegramVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-    sections.append(SolvSection(nil, footer: "Solvgram \(solvgramVersion) · Telegram \(telegramVersion)", []))
+    sections.append(SolvSection(nil, footer: "typ0k \(solvgramVersion) · Telegram \(telegramVersion)\nSolvgram by solvaer's · Swiftgram · Telegram", []))
     return sections
 }
 
@@ -1498,11 +1486,11 @@ public func solvgramPresentSettings(context: AccountContext, from host: ViewCont
     env.bridge = SolvgramMenuBridge(context: context, openController: { [weak env] controller in
         env?.openTelegram(controller)
     })
-    let root = SolvTableController(env: env, title: { L("Settings", "Настройки") }, isRoot: true, peers: .single([:]), build: solvRoot)
+    let root = SolvTableController(env: env, title: { "" }, isRoot: true, peers: .single([:]), build: solvRoot)
     let navigationController = UINavigationController(rootViewController: root)
     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
     navigationController.overrideUserInterfaceStyle = presentationData.theme.overallDarkAppearance ? .dark : .light
-    navigationController.view.tintColor = presentationData.theme.list.itemAccentColor
+    navigationController.view.tintColor = Typ0kAppearance.mint
     // A sheet over Telegram, as the first Solvgram menus were: swiped down to close.
     navigationController.modalPresentationStyle = .pageSheet
     env.navigationController = navigationController

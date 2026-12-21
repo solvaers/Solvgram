@@ -29,7 +29,7 @@ struct QrLoginContent: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Text("Log in to Solvgram by QR Code")
+            Text("Log in to typ0k by QR Code")
                 .font(.headline)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)

@@ -699,7 +699,7 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
             let alert = textAlertController(
                 context: context,
                 title: isRussian ? "Покупка звёзд" : "Buy Stars",
-                text: isRussian ? "Покупка через App Store недоступна в Solvgram. Звёзды можно купить у официального бота Telegram — @PremiumBot." : "App Store purchases aren't available in Solvgram. You can buy Stars from Telegram's official bot, @PremiumBot.",
+                text: isRussian ? "Покупка через App Store недоступна в typ0k. Звёзды можно купить у официального бота Telegram — @PremiumBot." : "App Store purchases aren't available in typ0k. You can buy Stars from Telegram's official bot, @PremiumBot.",
                 actions: [
                     TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {}),
                     TextAlertAction(type: .defaultAction, title: isRussian ? "Открыть @PremiumBot" : "Open @PremiumBot", action: {

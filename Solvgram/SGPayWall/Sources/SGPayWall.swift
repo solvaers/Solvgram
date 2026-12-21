@@ -383,7 +383,7 @@ struct SGPayWallView: View {
                         
                         // Title and Subtitle
                         VStack(spacing: 8) {
-                            Text("Solvgram Pro")
+                            Text("typ0k Pro")
                                 .font(.largeTitle)
                                 .fontWeight(.bold)
                             

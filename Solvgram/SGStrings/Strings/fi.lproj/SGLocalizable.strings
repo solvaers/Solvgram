@@ -15,7 +15,7 @@
 /* Example: Hide "All Chats" */
 "Settings.Folders.AllChatsHidden" = "Piilota \"%@\"";
 "Settings.Folders.RememberLast" = "Avaa viimeisin kansio";
-"Settings.Folders.RememberLast.Notice" = "Solvgram avaa viimeksi käytetyn kansion uudelleenkäynnistyksen tai tilin vaihdon jälkeen.";
+"Settings.Folders.RememberLast.Notice" = "typ0k avaa viimeksi käytetyn kansion uudelleenkäynnistyksen tai tilin vaihdon jälkeen.";
 
 "Settings.Folders.CompactNames" = "Pienempi väli";
 "Settings.Folders.AllChatsTitle" = "\"Kaikki chatit\" otsikko";
@@ -83,7 +83,7 @@
 "Common.RestartRequired" = "Uudelleenkäynnistys vaaditaan";
 "Common.RestartNow" = "Käynnistä uudelleen nyt";
 "Common.OpenTelegram" = "Avaa Telegram";
-"Common.UseTelegramForPremium" = "Huomioi, että saat Telegram Premiumin käyttämällä virallista Telegram-sovellusta. Kun olet hankkinut Telegram Premiumin, kaikki sen ominaisuudet ovat saatavilla Solvgramissa.";
+"Common.UseTelegramForPremium" = "Huomioi, että saat Telegram Premiumin käyttämällä virallista Telegram-sovellusta. Kun olet hankkinut Telegram Premiumin, kaikki sen ominaisuudet ovat saatavilla typ0kissa.";
 "Common.UpdateOS" = "iOS päivitys vaaditaan";
 
 "Message.HoldToShowOrReport" = "Pidä esillä näyttääksesi tai ilmoittaaksesi.";
@@ -98,7 +98,7 @@
 "ContextMenu.SelectFromUser" = "Valitse Tekijältä";
 
 "Settings.ContextMenu" = "KONTEKSTIVALIKKO";
-"Settings.ContextMenu.Notice" = "Poistetut kohteet ovat saatavilla 'Solvgram'-alavalikossa.";
+"Settings.ContextMenu.Notice" = "Poistetut kohteet ovat saatavilla 'typ0k'-alavalikossa.";
 
 
 "Settings.ChatSwipeOptions" = "Chat List Swipe Options";
@@ -140,7 +140,7 @@
 "Settings.showChannelBottomButton" = "Kanavan ala-paneeli";
 
 "Settings.CallConfirmation" = "Puhelun vahvistus";
-"Settings.CallConfirmation.Notice" = "Solvgram pyytää vahvistustasi ennen puhelun soittamista.";
+"Settings.CallConfirmation.Notice" = "typ0k pyytää vahvistustasi ennen puhelun soittamista.";
 
 /* Confirmation before making a Call */
 "CallConfirmation.Audio.Title" = "Soita puhelu?";
@@ -165,11 +165,11 @@
 "SessionBackup.LoggedIn" = "Sisäänkirjautuneena";
 "SessionBackup.LoggedOut" = "Uloskirjautuneena";
 "SessionBackup.DeleteAll.Title" = "Poista kaikki istunnot?";
-"SessionBackup.DeleteAll.Text" = "Kaikki istunnot poistetaan Keychainista.\n\nTilejä ei kirjaudu ulos Solvgramista.";
+"SessionBackup.DeleteAll.Text" = "Kaikki istunnot poistetaan Keychainista.\n\nTilejä ei kirjaudu ulos typ0kista.";
 "SessionBackup.DeleteSingle.Title" = "Poista 1 (yksi) istunto?";
-"SessionBackup.DeleteSingle.Text" = "%@ istunto poistetaan Keychainista.\n\nTiliä ei kirjaudu ulos Solvgramista.";
+"SessionBackup.DeleteSingle.Text" = "%@ istunto poistetaan Keychainista.\n\nTiliä ei kirjaudu ulos typ0kista.";
 "SessionBackup.RemoveFromApp.Title" = "Poista tili sovelluksesta?";
-"SessionBackup.RemoveFromApp.Text" = "%@ istunto POISTETAAN Solvgramista! Istunto pysyy aktiivisena, joten voit palauttaa sen myöhemmin.";
+"SessionBackup.RemoveFromApp.Text" = "%@ istunto POISTETAAN typ0kista! Istunto pysyy aktiivisena, joten voit palauttaa sen myöhemmin.";
 "SessionBackup.Notice" = "Istunnot on salattu ja tallennettu laitteen Keychain. Istunnot eivät koskaan jätä laitettasi.\n\nTÄRKEÄÄ: Voit palauttaa istunnot uudelle laitteelle tai käyttöjärjestelmän palautuksen jälkeen sinun TÄYTYY ottaa salatut varmuuskopiot käyttöön, muuten Keychain ei siirretä.\n\nHUOMAUTUS: Istunnot voidaan silti peruuttaa Telegramin tai toisen laitteen kautta.";
 
 "MessageFilter.Title" = "Viestisuoja";
@@ -204,18 +204,18 @@
 "PayWall.InputToolbar.Notice" = "Säästä aikaa valmistellessasi julkaisuja paneelilla juuri näppäimistösi yläpuolella.";
 
 "PayWall.AppIcons.Title" = "Ainutlaatuiset sovelluskuvakkeet";
-"PayWall.AppIcons.Notice" = "Mukauta Solvgramin ulkoasu aloitusnäytölläsi.";
+"PayWall.AppIcons.Notice" = "Mukauta typ0kin ulkoasu aloitusnäytölläsi.";
 
-"PayWall.About.Title" = "Tietoja Solvgram Prosta";
-"PayWall.About.Notice" = "Solvgramin ilmainen versio tarjoaa kymmeniä ominaisuuksia ja parannuksia Telegram-sovellukseen verrattuna. Innovointi ja Solvgramin synkronointi kuukausittaisiin Telegram-päivityksiin vaatii valtavasti aikaa ja kallista laitteistoa.\n\nSolvgram on avoimen lähdekoodin sovellus, joka kunnioittaa yksityisyyttäsi eikä vaivaa sinua mainoksilla. Tilatessasi Solvgram Prota saat pääsyn eksklusiivisiin ominaisuuksiin ja tuet itsenäistä kehittäjää.\n\n- @Kylmakalle";
+"PayWall.About.Title" = "Tietoja typ0k Prosta";
+"PayWall.About.Notice" = "typ0kin ilmainen versio tarjoaa kymmeniä ominaisuuksia ja parannuksia Telegram-sovellukseen verrattuna. Innovointi ja typ0kin synkronointi kuukausittaisiin Telegram-päivityksiin vaatii valtavasti aikaa ja kallista laitteistoa.\n\ntyp0k on avoimen lähdekoodin sovellus, joka kunnioittaa yksityisyyttäsi eikä vaivaa sinua mainoksilla. Tilatessasi typ0k Prota saat pääsyn eksklusiivisiin ominaisuuksiin ja tuet itsenäistä kehittäjää.\n\n- @Kylmakalle";
 
 "PayWall.RestorePurchases" = "Palauta ostot";
 "PayWall.Terms" = "Käyttöehdot";
 "PayWall.Privacy" = "Tietosuojakäytäntö";
 "PayWall.TermsURL" = "https://swiftgram.app/ehtosuhteet";
 "PayWall.PrivacyURL" = "https://swiftgram.app/tietosuoja";
-"PayWall.Notice.Markdown" = "Tilatessasi Solvgram Prota hyväksyt [Solvgramin käyttöehdot](%1$@) ja [tietosuojakäytännön](%2$@).";
-"PayWall.Notice.Raw" = "Tilatessasi Solvgram Prota hyväksyt Solvgramin käyttöehdot ja tietosuojakäytännön.";
+"PayWall.Notice.Markdown" = "Tilatessasi typ0k Prota hyväksyt [typ0kin käyttöehdot](%1$@) ja [tietosuojakäytännön](%2$@).";
+"PayWall.Notice.Raw" = "Tilatessasi typ0k Prota hyväksyt typ0kin käyttöehdot ja tietosuojakäytännön.";
 
 "PayWall.Button.OpenPro" = "Käytä Pro-ominaisuuksia";
 "PayWall.Button.Purchasing" = "Ostetaan...";

@@ -30,7 +30,7 @@ final class SolvgramBadgeController: UIViewController {
             scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor), scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor), scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor), scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 24), stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -24), stack.centerXAnchor.constraint(equalTo: scroll.frameLayoutGuide.centerXAnchor), stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -40)
         ])
-        let names = ["Solvgram", text("No Badge", "Без бейджа")]
+        let names = ["typ0k", text("No Badge", "Без бейджа")]
         for (index, name) in names.enumerated() {
             let button = UIButton(type: .system)
             button.tag = index
@@ -80,7 +80,7 @@ final class SolvgramBadgeController: UIViewController {
             buttons.append(button); stack.addArrangedSubview(button)
         }
         let help = UILabel(); help.numberOfLines = 0; help.font = .preferredFont(forTextStyle: .footnote); help.adjustsFontForContentSizeCategory = true; help.textColor = .secondaryLabel
-        help.text = text("The badge appears at the top of Solvgram. Your choice is applied immediately and saved.", "Бейдж отображается в верхней части Solvgram. Выбор применяется сразу и сохраняется.")
+        help.text = text("The badge appears at the top of typ0k. Your choice is applied immediately and saved.", "Бейдж отображается в верхней части typ0k. Выбор применяется сразу и сохраняется.")
         stack.addArrangedSubview(help)
         NotificationCenter.default.addObserver(self, selector: #selector(accessibilityChanged), name: UIAccessibility.reduceTransparencyStatusDidChangeNotification, object: nil)
         accessibilityChanged()

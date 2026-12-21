@@ -34,7 +34,7 @@ public extension Peer {
         // MARK: Solvgram
         let chatId = self.id.id._internalGetInt64Value()
         if contentSettings.appConfiguration.sgWebSettings.global.forceReasons.contains(chatId) {
-            return "Unavailable in Solvgram due to App Store Guidelines"
+            return "Unavailable in typ0k due to App Store Guidelines"
         } else if contentSettings.appConfiguration.sgWebSettings.global.unforceReasons.contains(chatId) {
             return nil
         }

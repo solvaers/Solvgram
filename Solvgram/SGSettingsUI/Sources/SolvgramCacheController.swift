@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import SolvgramIcons
 import SwiftSignalKit
 import TelegramCore
 import AccountContext
@@ -39,7 +40,7 @@ public final class SolvgramCacheController: UITableViewController {
         self.category = category
         self.state = context.solvgramDeviceCache.currentState
         super.init(style: .insetGrouped)
-        self.title = category.map(Self.name) ?? Self.text("Solvgram Cache", "Кеш Solvgram")
+        self.title = category.map(Self.name) ?? Self.text("typ0k Cache", "Кеш typ0k")
         self.navigationItem.backButtonDisplayMode = .minimal
     }
 
@@ -121,6 +122,7 @@ public final class SolvgramCacheController: UITableViewController {
 
     public override func viewDidLoad() {
         super.viewDidLoad()
+        self.tableView.backgroundColor = Typ0kAppearance.background
         self.tableView.rowHeight = UITableView.automaticDimension
         self.tableView.estimatedRowHeight = 56
         self.stateDisposable = (self.cache.state |> deliverOnMainQueue).start(next: { [weak self] state in
@@ -229,7 +231,7 @@ public final class SolvgramCacheController: UITableViewController {
             if self.failed {
                 return self.text("Could not calculate. Tap the size to retry. You can still clear it.", "Не удалось подсчитать. Нажмите на размер, чтобы повторить. Очистка по-прежнему доступна.")
             }
-            return self.text("What Solvgram keeps on this device for the current account.", "То, что Solvgram хранит на этом устройстве для текущего аккаунта.")
+            return self.text("What typ0k keeps on this device for the current account.", "То, что typ0k хранит на этом устройстве для текущего аккаунта.")
         case .categories:
             return self.text("Open a category to set up saving and clear it separately.", "Откройте категорию, чтобы настроить сохранение и очистить её отдельно.")
         case .saving:
@@ -254,12 +256,13 @@ public final class SolvgramCacheController: UITableViewController {
 
     public override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+        cell.backgroundColor = Typ0kAppearance.surface
         var content = cell.defaultContentConfiguration()
         content.textProperties.numberOfLines = 0
         content.secondaryTextProperties.numberOfLines = 0
         switch self.sections[indexPath.section] {
         case .summary:
-            content.text = self.category.map(Self.name) ?? self.text("Solvgram Data", "Данные Solvgram")
+            content.text = self.category.map(Self.name) ?? self.text("typ0k Data", "Данные typ0k")
             content.secondaryText = self.category.map(self.summary) ?? self.statistics.map { self.size($0.totalBytes) } ?? (self.loading ? self.text("Calculating…", "Подсчёт…") : self.text("Unavailable", "Не удалось подсчитать"))
             if self.loading {
                 let spinner = UIActivityIndicatorView(style: .medium)
@@ -272,7 +275,7 @@ public final class SolvgramCacheController: UITableViewController {
             content.text = Self.name(category)
             content.secondaryText = self.summary(category)
             content.image = UIImage(systemName: Self.symbol(category))
-            content.imageProperties.tintColor = .systemBlue
+            content.imageProperties.tintColor = Typ0kAppearance.mint
             cell.accessoryType = .disclosureIndicator
         case .saving:
             let (title, toggle) = self.toggleRows()[indexPath.row]
@@ -295,7 +298,7 @@ public final class SolvgramCacheController: UITableViewController {
             cell.contentConfiguration = value
             return cell
         case .clear:
-            content.text = self.category == nil ? self.text("Clear All Solvgram Data", "Очистить все данные Solvgram") : self.text("Clear This Category", "Очистить эту категорию")
+            content.text = self.category == nil ? self.text("Clear All typ0k Data", "Очистить все данные typ0k") : self.text("Clear This Category", "Очистить эту категорию")
             content.textProperties.color = self.state.clearing ? .tertiaryLabel : .systemRed
             cell.isUserInteractionEnabled = !self.state.clearing
             cell.accessibilityTraits = self.state.clearing ? [.button, .notEnabled] : .button

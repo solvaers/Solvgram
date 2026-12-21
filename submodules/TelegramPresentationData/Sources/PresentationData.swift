@@ -126,6 +126,15 @@ public final class PresentationData: Equatable {
     }
 }
 
+// Language packs can override the bundled app name. Only adapt keys that
+// refer to the client alone, leaving Telegram service and legal text intact.
+private let clientNameKeys = Set(defaultPresentationStrings.primaryComponent.dict.compactMap { key, text -> String? in
+    guard text.contains("typ0k"), !text.contains("Telegram"), !text.contains("https://") else {
+        return nil
+    }
+    return key
+}).union(["WebBrowser.Exception.OpenInApp", "Chat.ContextMenu.OpenInApp"])
+
 public func dictFromLocalization(_ value: Localization) -> [String: String] {
     var dict: [String: String] = [:]
     for entry in value.entries {
@@ -149,6 +158,11 @@ public func dictFromLocalization(_ value: Localization) -> [String: String] {
                     dict["\(key)_many"] = many
                 }
                 dict["\(key)_any"] = other
+        }
+    }
+    for key in clientNameKeys {
+        if let text = dict[key] {
+            dict[key] = text.replacingOccurrences(of: #"(?<![\w./@])(?:Telegram|Solvgram)\b"#, with: "typ0k", options: [.regularExpression, .caseInsensitive])
         }
     }
     return dict
